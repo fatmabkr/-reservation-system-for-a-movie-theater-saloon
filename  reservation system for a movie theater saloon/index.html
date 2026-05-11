@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Theater Reservation System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 30px;
+      color: #222;
+    }
+
+    .page-title {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #2c3e50;
+      font-size: 48px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px 520px 260px;
+      gap: 25px;
+      align-items: start;
+    }
+
+    .panel {
+      background-color: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin-bottom: 18px;
+      color: #043b71;
+      font-size: 28px;
+    }
+
+    form,
+    .admin-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input {
+      padding: 12px;
+      border: 1px solid #cfcfcf;
+      border-radius: 8px;
+      font-size: 14px;
+      background-color: #fff;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #032d57;
+      box-shadow: 0 0 0 3px rgba(8, 45, 82, 0.15);
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background-color: #043b71;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #032f59;
+    }
+
+    button:disabled {
+      background-color: #b8c7d9;
+      cursor: not-allowed;
+    }
+
+    #switchUserBtn {
+      background-color: #6b7280;
+    }
+
+    #switchUserBtn:hover {
+      background-color: #4b5563;
+    }
+
+    .user-section {
+      margin-top: 30px;
+    }
+
+    .theater-layout {
+      margin-top: 10px;
+    }
+
+    .screen {
+      width: 100%;
+      text-align: center;
+      background-color: #3b023a;
+      color: white;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .seat-container {
+      min-height: 160px;
+      padding: 14px;
+      border: 1px dashed #bbb;
+      border-radius: 10px;
+      background-color: #fafafa;
+      overflow-x: auto;
+    }
+
+    .placeholder-text {
+      color: #777;
+      font-size: 14px;
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-width: max-content;
+    }
+
+    .row-label {
+      width: 18px;
+      font-size: 16px;
+      color: #222;
+      font-weight: bold;
+    }
+
+    .seat {
+      width: 52px;
+      height: 34px;
+      margin-top: 0;
+      padding: 0;
+      border: 2px solid #d7d7d7;
+      border-radius: 8px;
+      background-color: #f5f5f5;
+      color: #222;
+      font-size: 14px;
+    }
+
+    .seat:hover {
+      background-color: #ececec;
+    }
+
+    .seat.available {
+      background-color: #f5f5f5;
+      color: #222;
+      border-color: #d7d7d7;
+    }
+
+    .seat.selected {
+      background-color: #28a745;
+      color: white;
+      border-color: #23913d;
+    }
+
+    .seat.reserved {
+      background-color: #bfbfbf;
+      color: #666;
+      border-color: #a9a9a9;
+      cursor: not-allowed;
+    }
+
+    .reservation-content p,
+    .reservation-content ul {
+      margin-bottom: 15px;
+    }
+
+    .reservation-content h3 {
+      margin-top: 14px;
+      margin-bottom: 12px;
+      color: #043b71;
+      font-size: 18px;
+    }
+
+    #userName,
+    #userSurname,
+    #userRole {
+      font-weight: bold;
+    }
+
+    #selectedSeatList {
+      padding-left: 22px;
+      min-height: 40px;
+    }
+
+    #selectedSeatList li {
+      margin-bottom: 6px;
+    }
+
+    .inactive {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .seat-legend {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #8b8b8b;
+      font-size: 15px;
+      text-transform: lowercase;
+    }
+
+    .legend-seat {
+      width: 34px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #d7d7d7;
+      display: inline-block;
+    }
+
+    .available-box {
+      background-color: #f5f5f5;
+      border-color: #d7d7d7;
+    }
+
+    .selected-box {
+      background-color: #28a745;
+      border-color: #23913d;
+    }
+
+    .reserved-box {
+      background-color: #bfbfbf;
+      border-color: #a9a9a9;
+    }
+
+    #adminNote {
+      margin-bottom: 14px;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1150px) {
+      .container {
+        grid-template-columns: 1fr;
+        max-width: 760px;
+      }
+
+      .page-title {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="page-title">✨ Universal Cinemas ✨</h1>
+
+  <div class="container">
+    <!-- Left Panel -->
+    <div class="panel">
+      <h2>User Information</h2>
+
+      <form id="userForm">
+        <label for="name">Name:</label>
+        <input type="text" id="name" required />
+
+        <label for="surname">Surname:</label>
+        <input type="text" id="surname" required />
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" required />
+
+        <label for="phone">Phone:</label>
+        <input type="text" id="phone" required />
+
+        <label for="age">Age:</label>
+        <input type="number" id="age" required />
+
+        <button type="submit">Submit</button>
+        <button type="button" id="switchUserBtn">Switch User</button>
+      </form>
+    </div>
+
+    <!-- Middle Panel -->
+    <div class="panel">
+      <h2>Admin Interface</h2>
+      <p id="adminNote">
+        First, admin must log in to create the seating arrangement.
+      </p>
+
+      <div class="admin-section">
+        <label for="rows">Number of Rows:</label>
+        <input type="number" id="rows" min="1" max="15" />
+
+        <label for="cols">Number of Columns:</label>
+        <input type="number" id="cols" min="1" max="15" />
+
+        <button type="button" id="setSeatsBtn">Set</button>
+      </div>
+
+      <div class="user-section">
+        <h2>User Interface</h2>
+
+        <div class="theater-layout">
+          <div class="screen">SCREEN</div>
+
+          <div id="seatContainer" class="seat-container">
+            <p class="placeholder-text">Seating arrangement has not been created yet.</p>
+          </div>
+
+          <div class="seat-legend">
+            <div class="legend-item">
+              <span class="legend-seat available-box"></span>
+              <span>available</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-seat selected-box"></span>
+              <span>selected</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-seat reserved-box"></span>
+              <span>reserved</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="panel reservation-content" id="reservationPanel">
+      <h2>Reservation Details</h2>
+
+      <p><strong>Name:</strong> <span id="userName">-</span></p>
+      <p><strong>Surname:</strong> <span id="userSurname">-</span></p>
+      <p><strong>Role:</strong> <span id="userRole">-</span></p>
+
+      <h3>Selected Seats</h3>
+      <ul id="selectedSeatList">
+        <li>No seat selected.</li>
+      </ul>
+
+      <p id="totalPrice">Total Price: $0</p>
+
+      <button type="button" id="confirmBtn">Confirm Selection</button>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let seatMatrix = [];
+    let selectedSeats = [];
+    let reservedSeats = [];
+
+    const userForm = document.getElementById("userForm");
+    const reservationPanel = document.getElementById("reservationPanel");
+    const userName = document.getElementById("userName");
+    const userSurname = document.getElementById("userSurname");
+    const userRole = document.getElementById("userRole");
+    const totalPrice = document.getElementById("totalPrice");
+    const selectedSeatList = document.getElementById("selectedSeatList");
+
+    const rowsInput = document.getElementById("rows");
+    const colsInput = document.getElementById("cols");
+    const setSeatsBtn = document.getElementById("setSeatsBtn");
+    const seatContainer = document.getElementById("seatContainer");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const switchUserBtn = document.getElementById("switchUserBtn");
+
+    function getTicketPrice(age) {
+      if (age < 18) return 10;
+      if (age < 26) return 15;
+      if (age < 65) return 25;
+      return 10;
+    }
+
+    function createSeatMatrix(rows, cols) {
+      const matrix = [];
+
+      for (let i = 0; i < rows; i++) {
+        const row = [];
+        const rowLetter = String.fromCharCode(65 + i);
+
+        for (let j = 1; j <= cols; j++) {
+          row.push(`${rowLetter}${j}`);
+        }
+
+        matrix.push(row);
+      }
+
+      return matrix;
+    }
+
+    function updateReservationPanel() {
+      selectedSeatList.innerHTML = "";
+
+      if (selectedSeats.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No seat selected.";
+        selectedSeatList.appendChild(li);
+      } else {
+        for (const seat of selectedSeats) {
+          const li = document.createElement("li");
+          li.textContent = seat;
+          selectedSeatList.appendChild(li);
+        }
+      }
+
+      const total = currentUser ? selectedSeats.length * currentUser.ticketPrice : 0;
+      totalPrice.textContent = `Total Price: $${total}`;
+
+      if (currentUser) {
+        userName.textContent = currentUser.name;
+        userSurname.textContent = currentUser.surname;
+        userRole.textContent = currentUser.role;
+      } else {
+        userName.textContent = "-";
+        userSurname.textContent = "-";
+        userRole.textContent = "-";
+      }
+    }
+
+    function resetReservationState() {
+      selectedSeats = [];
+      updateReservationPanel();
+      renderSeats();
+    }
+
+    function toggleSeatSelection(seatId) {
+      if (reservedSeats.includes(seatId)) {
+        alert("Seat already reserved.");
+        return;
+      }
+
+      const index = selectedSeats.indexOf(seatId);
+
+      if (index === -1) {
+        selectedSeats.push(seatId);
+      } else {
+        selectedSeats.splice(index, 1);
+      }
+
+      updateReservationPanel();
+      renderSeats();
+    }
+
+    function renderSeats() {
+      seatContainer.innerHTML = "";
+
+      if (seatMatrix.length === 0) {
+        seatContainer.innerHTML =
+          '<p class="placeholder-text">Seating arrangement has not been created yet.</p>';
+        return;
+      }
+
+      for (let i = 0; i < seatMatrix.length; i++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.classList.add("seat-row");
+
+        const rowLabel = document.createElement("span");
+        rowLabel.classList.add("row-label");
+        rowLabel.textContent = String.fromCharCode(65 + i);
+        rowDiv.appendChild(rowLabel);
+
+        for (let j = 0; j < seatMatrix[i].length; j++) {
+          const seatId = seatMatrix[i][j];
+          const seatBtn = document.createElement("button");
+
+          seatBtn.textContent = seatId;
+          seatBtn.type = "button";
+          seatBtn.classList.add("seat");
+
+          if (reservedSeats.includes(seatId)) {
+            seatBtn.classList.add("reserved");
+          } else if (selectedSeats.includes(seatId)) {
+            seatBtn.classList.add("selected");
+          } else {
+            seatBtn.classList.add("available");
+          }
+
+          seatBtn.addEventListener("click", function () {
+            if (!currentUser) {
+              alert("Please submit user information first.");
+              return;
+            }
+
+            if (seatMatrix.length === 0) {
+              alert("Seating arrangement has not been created yet.");
+              return;
+            }
+
+            if (reservedSeats.includes(seatId)) {
+              alert("Seat already reserved.");
+              return;
+            }
+
+            toggleSeatSelection(seatId);
+          });
+
+          rowDiv.appendChild(seatBtn);
+        }
+
+        seatContainer.appendChild(rowDiv);
+      }
+    }
+
+    function isValidName(value) {
+      return /^[A-Za-z\s]+$/.test(value);
+    }
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    userForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const surname = document.getElementById("surname").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const ageValue = document.getElementById("age").value.trim();
+      const age = Number(ageValue);
+
+      if (!isValidName(name)) {
+        alert("Name must contain letters only.");
+        return;
+      }
+
+      if (!isValidName(surname)) {
+        alert("Surname must contain letters only.");
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+
+      if (!/^[0-9]{10,11}$/.test(phone)) {
+        alert("Phone number must contain 10 or 11 digits.");
+        return;
+      }
+
+      if (ageValue === "") {
+        alert("Age cannot be empty.");
+        return;
+      }
+
+      if (Number.isNaN(age) || age < 0 || age > 120) {
+        alert("Please enter a valid age between 0 and 120.");
+        return;
+      }
+
+      const role = email === "admin@admin.com" ? "admin" : "user";
+      const ticketPrice = getTicketPrice(age);
+
+      currentUser = {
+        name,
+        surname,
+        email,
+        phone,
+        age,
+        role,
+        ticketPrice
+      };
+
+      selectedSeats = [];
+      reservationPanel.classList.remove("inactive");
+      updateReservationPanel();
+      renderSeats();
+
+      alert(
+        `Current user set successfully.\nRole: ${currentUser.role}\nTicket Price: $${currentUser.ticketPrice}`
+      );
+    });
+
+    setSeatsBtn.addEventListener("click", function () {
+      if (!currentUser) {
+        alert("Admin must log in first to create the seating arrangement.");
+        return;
+      }
+
+      if (currentUser.role !== "admin") {
+        alert("Only admin can create the seating arrangement. Please log in as admin first.");
+        return;
+      }
+
+      const rows = Number(rowsInput.value);
+      const cols = Number(colsInput.value);
+
+      if (
+        Number.isNaN(rows) ||
+        Number.isNaN(cols) ||
+        rows < 1 ||
+        cols < 1 ||
+        rows > 15 ||
+        cols > 15
+      ) {
+        alert("Please enter valid row and column values between 1 and 15.");
+        return;
+      }
+
+      selectedSeats = [];
+      seatMatrix = createSeatMatrix(rows, cols);
+      renderSeats();
+      updateReservationPanel();
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      if (!currentUser) {
+        alert("Please submit user information first.");
+        return;
+      }
+
+      if (seatMatrix.length === 0) {
+        alert("Seating arrangement has not been created yet.");
+        return;
+      }
+
+      if (selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+
+      const totalAmount = selectedSeats.length * currentUser.ticketPrice;
+
+      const message =
+        `Reservation Details\n\n` +
+        `Name: ${currentUser.name}\n` +
+        `Surname: ${currentUser.surname}\n` +
+        `Role: ${currentUser.role}\n` +
+        `Selected Seats:\n${selectedSeats.join("\n")}\n` +
+        `Total Price: $${totalAmount}\n\n` +
+        `Would you like to complete your purchase?`;
+
+      const isConfirmed = confirm(message);
+
+      if (isConfirmed) {
+        reservedSeats.push(...selectedSeats);
+        reservedSeats = [...new Set(reservedSeats)];
+        resetReservationState();
+        alert("Reservation completed successfully.");
+      } else {
+        selectedSeats = [];
+        updateReservationPanel();
+        renderSeats();
+        alert("Reservation cancelled. Selected seats returned to available state.");
+      }
+    });
+
+    switchUserBtn.addEventListener("click", function () {
+      const wantsSwitch = confirm(
+        "Do you want to switch user? Reserved seats will stay saved."
+      );
+
+      if (!wantsSwitch) return;
+
+      currentUser = null;
+      selectedSeats = [];
+
+      document.getElementById("name").value = "";
+      document.getElementById("surname").value = "";
+      document.getElementById("email").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("age").value = "";
+
+      reservationPanel.classList.add("inactive");
+      updateReservationPanel();
+      renderSeats();
+    });
+  </script>
+</body>
+</html>
